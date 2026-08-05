@@ -68,6 +68,17 @@ export const api = {
     return data;
   },
 
+  async createProblem(problemData) {
+    const response = await fetch(`${API_URL}/problems`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(problemData),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to create problem');
+    return data;
+  },
+
   // Submissions
   async runCode(problemId, code, language, customInput = '') {
     const response = await fetch(`${API_URL}/submissions/run`, {

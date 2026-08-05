@@ -6,6 +6,7 @@ import AuthModal from './components/AuthModal.jsx';
 // Pages
 import Home from './pages/Home.jsx';
 import Problems from './pages/Problems.jsx';
+import CreateProblem from './pages/CreateProblem.jsx';
 import Workspace from './pages/Workspace.jsx';
 import Leaderboard from './pages/Leaderboard.jsx';
 import Profile from './pages/Profile.jsx';
@@ -20,6 +21,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/problems" element={<Problems />} />
+          <Route path="/problems/create" element={<CreateProblem />} />
           <Route path="/problems/:slug" element={<Workspace />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/profile" element={<Profile />} />

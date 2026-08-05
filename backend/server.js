@@ -18,7 +18,7 @@ app.use(cors());
 app.use(express.json());
 
 // Database Connection
-const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/leetcode_clone';
+const mongoUri = process.env.MONGODB_URI || "mongodb+srv://rushikeshtalkar2305_db_user:rushiTalkar@leetcode.zjeoqlo.mongodb.net/";
 mongoose.connect(mongoUri)
   .then(() => console.log('Successfully connected to MongoDB.'))
   .catch((err) => {

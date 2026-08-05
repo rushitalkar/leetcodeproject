@@ -45,4 +45,61 @@ router.get('/:slug', async (req, res) => {
   }
 });
 
+function generateSlug(title) {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+// Create a new problem
+router.post('/', async (req, res) => {
+  const {
+    title,
+    description,
+    difficulty,
+    category,
+    inputFormat,
+    outputFormat,
+    constraints,
+    sampleTestCases = [],
+    testCases = [],
+    templateCode = [],
+  } = req.body;
+
+  if (!title || !description || !difficulty || !category) {
+    return res.status(400).json({ message: 'Missing required fields' });
+  }
+
+  try {
+    const slug = generateSlug(title);
+    const existingProblem = await Problem.findOne({ slug });
+    if (existingProblem) {
+      return res.status(409).json({ message: 'Problem with this title already exists' });
+    }
+
+    const problem = new Problem({
+      title,
+      slug,
+      description,
+      difficulty,
+      category,
+      inputFormat,
+      outputFormat,
+      constraints,
+      sampleTestCases,
+      testCases,
+      templateCode,
+    });
+
+    await problem.save();
+
+    res.status(201).json(problem);
+  } catch (error) {
+    console.error('Error creating problem:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 export default router;
