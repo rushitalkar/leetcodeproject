@@ -57,7 +57,14 @@ export default function Problems() {
           <h1 className="text-3xl font-extrabold text-white tracking-tight">Code Problems</h1>
           <p className="text-sm text-gray-400 mt-1">Select a challenge, run your tests, and submit to check your score.</p>
         </div>
-        
+        {user && (
+          <Link
+            to="/problems/create"
+            className="inline-flex items-center justify-center rounded-2xl bg-brand px-4 py-2 text-sm font-semibold text-dark-bg transition hover:bg-brand-hover"
+          >
+            Create Problem
+          </Link>
+        )}
       </div>
 
       {/* Filters Panel */}

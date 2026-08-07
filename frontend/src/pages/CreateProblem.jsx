@@ -11,9 +11,8 @@ export default function CreateProblem() {
   const [inputFormat, setInputFormat] = useState('');
   const [outputFormat, setOutputFormat] = useState('');
   const [constraints, setConstraints] = useState('');
-  const [sampleInput, setSampleInput] = useState('');
-  const [sampleOutput, setSampleOutput] = useState('');
-  const [sampleExplanation, setSampleExplanation] = useState('');
+  const [sampleCases, setSampleCases] = useState([{ input: '', output: '', explanation: '' }]);
+  const [testCases, setTestCases] = useState([{ input: '', output: '' }]);
   const [templateCode, setTemplateCode] = useState(`function solution() {\n  // Write your code here\n}`);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -32,6 +31,21 @@ export default function CreateProblem() {
     setSubmitting(true);
 
     try {
+      const normalizedSampleCases = sampleCases
+        .filter((item) => item.input.trim() || item.output.trim() || item.explanation.trim())
+        .map((item) => ({
+          input: item.input.trim(),
+          output: item.output.trim(),
+          explanation: item.explanation.trim(),
+        }));
+
+      const normalizedTestCases = testCases
+        .filter((item) => item.input.trim() || item.output.trim())
+        .map((item) => ({
+          input: item.input.trim(),
+          output: item.output.trim(),
+        }));
+
       const problemData = {
         title: title.trim(),
         description: description.trim(),
@@ -40,8 +54,8 @@ export default function CreateProblem() {
         inputFormat: inputFormat.trim(),
         outputFormat: outputFormat.trim(),
         constraints: constraints.trim(),
-        sampleTestCases: sampleInput.trim() && sampleOutput.trim() ? [{ input: sampleInput.trim(), output: sampleOutput.trim(), explanation: sampleExplanation.trim() }] : [],
-        testCases: [],
+        sampleTestCases: normalizedSampleCases,
+        testCases: normalizedTestCases,
         templateCode: [{ language: 'javascript', code: templateCode }],
       };
 
@@ -145,31 +159,113 @@ export default function CreateProblem() {
           />
         </label>
 
-        <div className="grid gap-6 lg:grid-cols-3">
-          <label className="space-y-2">
-            <span className="text-sm font-medium text-gray-300">Sample Input</span>
-            <input
-              value={sampleInput}
-              onChange={(e) => setSampleInput(e.target.value)}
-              className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
-            />
-          </label>
-          <label className="space-y-2">
-            <span className="text-sm font-medium text-gray-300">Sample Output</span>
-            <input
-              value={sampleOutput}
-              onChange={(e) => setSampleOutput(e.target.value)}
-              className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
-            />
-          </label>
-          <label className="space-y-2">
-            <span className="text-sm font-medium text-gray-300">Explanation</span>
-            <input
-              value={sampleExplanation}
-              onChange={(e) => setSampleExplanation(e.target.value)}
-              className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
-            />
-          </label>
+        <div className="space-y-4 rounded-3xl border border-dark-border/70 bg-dark-bg/40 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-white">Sample Test Cases</h2>
+            <button
+              type="button"
+              onClick={() => setSampleCases((prev) => [...prev, { input: '', output: '', explanation: '' }])}
+              className="rounded-xl border border-brand/30 bg-brand/10 px-3 py-2 text-sm font-semibold text-brand transition hover:bg-brand/20"
+            >
+              + Add Sample Case
+            </button>
+          </div>
+
+          {sampleCases.map((sampleCase, index) => (
+            <div key={index} className="rounded-2xl border border-dark-border/70 bg-dark-surface/60 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-300">Case {index + 1}</span>
+                {sampleCases.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setSampleCases((prev) => prev.filter((_, itemIndex) => itemIndex !== index))}
+                    className="text-sm text-red-300 transition hover:text-red-200"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-4 lg:grid-cols-3">
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-gray-300">Input</span>
+                  <textarea
+                    value={sampleCase.input}
+                    onChange={(e) => setSampleCases((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, input: e.target.value } : item))}
+                    rows={4}
+                    className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-gray-300">Output</span>
+                  <textarea
+                    value={sampleCase.output}
+                    onChange={(e) => setSampleCases((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, output: e.target.value } : item))}
+                    rows={4}
+                    className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-gray-300">Explanation</span>
+                  <textarea
+                    value={sampleCase.explanation}
+                    onChange={(e) => setSampleCases((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, explanation: e.target.value } : item))}
+                    rows={4}
+                    className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-4 rounded-3xl border border-dark-border/70 bg-dark-bg/40 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-white">Hidden Test Cases</h2>
+            <button
+              type="button"
+              onClick={() => setTestCases((prev) => [...prev, { input: '', output: '' }])}
+              className="rounded-xl border border-brand/30 bg-brand/10 px-3 py-2 text-sm font-semibold text-brand transition hover:bg-brand/20"
+            >
+              + Add Test Case
+            </button>
+          </div>
+
+          {testCases.map((testCase, index) => (
+            <div key={index} className="rounded-2xl border border-dark-border/70 bg-dark-surface/60 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-300">Case {index + 1}</span>
+                {testCases.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setTestCases((prev) => prev.filter((_, itemIndex) => itemIndex !== index))}
+                    className="text-sm text-red-300 transition hover:text-red-200"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-gray-300">Input</span>
+                  <textarea
+                    value={testCase.input}
+                    onChange={(e) => setTestCases((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, input: e.target.value } : item))}
+                    rows={4}
+                    className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
+                  />
+                </label>
+                <label className="space-y-2">
+                  <span className="text-sm font-medium text-gray-300">Output</span>
+                  <textarea
+                    value={testCase.output}
+                    onChange={(e) => setTestCases((prev) => prev.map((item, itemIndex) => itemIndex === index ? { ...item, output: e.target.value } : item))}
+                    rows={4}
+                    className="w-full rounded-2xl border border-dark-border bg-dark-bg/70 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
         </div>
 
         <label className="space-y-2">

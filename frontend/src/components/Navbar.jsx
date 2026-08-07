@@ -34,14 +34,16 @@ export default function Navbar() {
                 <Code2 size={16} />
                 Problems
               </Link>
-              <Link
-                to="/problems/create"
-                className={`flex items-center gap-1.5 rounded-xl border border-brand/30 bg-brand/10 px-3 py-2 text-sm font-semibold text-brand transition-all hover:bg-brand/15 ${
-                  isActive('/problems/create') ? 'bg-brand/15' : ''
-                }`}
-              >
-                Create Problem
-              </Link>
+              {user && (
+                <Link
+                  to="/problems/create"
+                  className={`flex items-center gap-1.5 rounded-xl border border-brand/30 bg-brand/10 px-3 py-2 text-sm font-semibold text-brand transition-all hover:bg-brand/15 ${
+                    isActive('/problems/create') ? 'bg-brand/15' : ''
+                  }`}
+                >
+                  Create Problem
+                </Link>
+              )}
             </div>
           </div>
 
